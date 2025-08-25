@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #4facfe;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            transition: 0.3s;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .input-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        #dateInput {
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            min-width: 150px;
+        }
+
+        #dateInput:focus {
+            border-color: #4facfe;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #todoInput:focus {
+            border-color: #4facfe;
+        }
+
+        #addBtn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+        }
+
+        .todo-list {
+            padding: 20px 30px 30px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+            border-left-color: #28a745;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .todo-text {
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .todo-date {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .date-section {
+            margin-bottom: 25px;
+        }
+
+        .date-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff3742;
+        }
+
+        .clear-all-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+
+        .clear-all-btn:hover {
+            background: #5a6268;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state img {
+            width: 100px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(10px);
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                padding-top: 50px;
+                transition: left 0.3s;
+            }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -6px);
+            }
+
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-container {
+                flex-direction: column;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            #dateInput {
+                width: 100%;
+            }
+            
+            #addBtn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">awstodos</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container">
+        <div class="header">
+            <h1>📝 Todo List</h1>
+            <p>Stay organized and get things done</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-container">
+                <div class="input-row">
+                    <input type="text" id="todoInput" placeholder="What needs to be done?" maxlength="100">
+                    <input type="date" id="dateInput">
+                </div>
+                <button id="addBtn">Add Task</button>
+            </div>
+        </div>
+
+        <div class="todo-list" id="todoList">
+            <!-- Sample todo items for design preview -->
+            <div class="todo-item">
+                <input type="checkbox" class="todo-checkbox">
+                <span class="todo-text">Complete the project proposal</span>
+                <button class="delete-btn">Delete</button>
+            </div>
+            
+            <div class="todo-item completed">
+                <input type="checkbox" class="todo-checkbox" checked>
+                <span class="todo-text">Review meeting notes</span>
+                <button class="delete-btn">Delete</button>
+            </div>
+            
+            <div class="todo-item">
+                <input type="checkbox" class="todo-checkbox">
+                <span class="todo-text">Plan weekend activities</span>
+                <button class="delete-btn">Delete</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <span id="totalTasks">Total: 3 tasks</span>
+            <span id="completedTasks">Completed: 1 task</span>
+            <span id="remainingTasks">Remaining: 2 tasks</span>
+        </div>
+
+        <div style="padding: 20px 30px;">
+            <button id="clearAllBtn" class="clear-all-btn">Clear All Todos</button>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        let todos = [];
+        let todoId = 0;
+
+        // DOM elements
+        const todoInput = document.getElementById('todoInput');
+        const dateInput = document.getElementById('dateInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        // Set default date to today
+        dateInput.value = new Date().toISOString().split('T')[0];
+
+        // Load todos from localStorage
+        function loadTodos() {
+            const savedTodos = localStorage.getItem('awstodos');
+            const savedTodoId = localStorage.getItem('awstodos-id');
+            
+            if (savedTodos) {
+                todos = JSON.parse(savedTodos);
+                todoId = savedTodoId ? parseInt(savedTodoId) : todos.length;
+            } else {
+                // Initialize with sample todos if no saved data
+                const today = new Date().toISOString().split('T')[0];
+                todos = [
+                    { id: 0, text: 'Complete the project proposal', completed: false, date: today },
+                    { id: 1, text: 'Review meeting notes', completed: true, date: today },
+                    { id: 2, text: 'Plan weekend activities', completed: false, date: today }
+                ];
+                todoId = 3;
+                saveTodos();
+            }
+            renderTodos();
+        }
+
+        // Save todos to localStorage
+        function saveTodos() {
+            localStorage.setItem('awstodos', JSON.stringify(todos));
+            localStorage.setItem('awstodos-id', todoId.toString());
+        }
+
+        // Add new todo
+        function addTodo() {
+            const text = todoInput.value.trim();
+            const date = dateInput.value;
+            if (text === '' || date === '') return;
+
+            todos.push({
+                id: todoId++,
+                text: text,
+                completed: false,
+                date: date
+            });
+
+            todoInput.value = '';
+            saveTodos();
+            renderTodos();
+        }
+
+        // Toggle todo completion
+        function toggleTodo(id) {
+            todos = todos.map(todo => 
+                todo.id === id ? { ...todo, completed: !todo.completed } : todo
+            );
+            saveTodos();
+            renderTodos();
+        }
+
+        // Delete todo
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+
+        // Clear all todos
+        function clearAllTodos() {
+            if (todos.length === 0) return;
+            if (confirm('Are you sure you want to clear all todos?')) {
+                todos = [];
+                saveTodos();
+                renderTodos();
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (dateStr === today.toISOString().split('T')[0]) {
+                return 'Today';
+            } else if (dateStr === tomorrow.toISOString().split('T')[0]) {
+                return 'Tomorrow';
+            } else if (dateStr === yesterday.toISOString().split('T')[0]) {
+                return 'Yesterday';
+            } else {
+                return date.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            }
+        }
+
+        // Group todos by date
+        function groupTodosByDate() {
+            const grouped = {};
+            todos.forEach(todo => {
+                const date = todo.date || new Date().toISOString().split('T')[0];
+                if (!grouped[date]) {
+                    grouped[date] = [];
+                }
+                grouped[date].push(todo);
+            });
+            return grouped;
+        }
+
+        // Render todos
+        function renderTodos() {
+            if (todos.length === 0) {
+                todoList.innerHTML = '<div class="empty-state"><p>No todos yet. Add one above!</p></div>';
+            } else {
+                const groupedTodos = groupTodosByDate();
+                const sortedDates = Object.keys(groupedTodos).sort();
+                
+                todoList.innerHTML = sortedDates.map(date => {
+                    const dateTodos = groupedTodos[date];
+                    return `
+                        <div class="date-section">
+                            <div class="date-header">${formatDate(date)}</div>
+                            ${dateTodos.map(todo => `
+                                <div class="todo-item ${todo.completed ? 'completed' : ''}">
+                                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} 
+                                           onchange="toggleTodo(${todo.id})">
+                                    <div class="todo-content">
+                                        <span class="todo-text">${todo.text}</span>
+                                        <span class="todo-date">${formatDate(todo.date || date)}</span>
+                                    </div>
+                                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }).join('');
+            }
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(todo => todo.completed).length;
+            const remaining = total - completed;
+
+            document.getElementById('totalTasks').textContent = `Total: ${total} tasks`;
+            document.getElementById('completedTasks').textContent = `Completed: ${completed} tasks`;
+            document.getElementById('remainingTasks').textContent = `Remaining: ${remaining} tasks`;
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        }
+
+        // Event listeners
+        addBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+        clearAllBtn.addEventListener('click', clearAllTodos);
+        hamburger.addEventListener('click', toggleMobileMenu);
+
+        // Initialize app
+        loadTodos();
+    </script>      </div>
+</body>
+</html>
